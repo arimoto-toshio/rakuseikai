@@ -764,12 +764,12 @@ function applyResultRules() {
     if (valid[i].opener && i !== ochiIdx) { ketsuIdx = i; break; }
   }
 
-  // 大砲: 開結果が最も少ない人（落ち・ケツを除く）
-  let taihouIdx = -1, minRes = Infinity;
+  // 大砲: 開結果が2番目に大きい人（同点なら先開き＝No.若い方、落ち・ケツを除く）
+  let taihouIdx = -1, taihouRes = -Infinity;
   valid.forEach((b, i) => {
     if (i === ochiIdx || i === ketsuIdx) return;
-    if (b.opener && b.openResult !== '' && b.openResult !== null && b.openResult !== undefined && +b.openResult < minRes) {
-      minRes = +b.openResult; taihouIdx = i;
+    if (b.opener && b.openResult !== '' && b.openResult !== null && b.openResult !== undefined && +b.openResult > taihouRes) {
+      taihouRes = +b.openResult; taihouIdx = i;
     }
   });
 
