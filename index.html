@@ -750,11 +750,11 @@ function applyResultRules() {
   // 必ずリセットして自動判定を優先
   valid.forEach(b => { b.result = ''; b.manualResult = false; });
 
-  // 落ち: 開きが最大の人（同点なら先開き＝No.若い方）
-  let ochiIdx = -1, maxOpen = -Infinity;
+  // 落ち: 開結果が最大の人（同点なら先開き＝No.若い方）
+  let ochiIdx = -1, maxRes = -Infinity;
   valid.forEach((b, i) => {
-    if (b.opener && b.open !== '' && b.open !== null && b.open !== undefined && +b.open > maxOpen) {
-      maxOpen = +b.open; ochiIdx = i;
+    if (b.opener && b.openResult !== '' && b.openResult !== null && b.openResult !== undefined && +b.openResult > maxRes) {
+      maxRes = +b.openResult; ochiIdx = i;
     }
   });
 
@@ -764,12 +764,12 @@ function applyResultRules() {
     if (valid[i].opener && i !== ochiIdx) { ketsuIdx = i; break; }
   }
 
-  // 大砲: 開きが最も少ない人（落ち・ケツを除く）
-  let taihouIdx = -1, minOpen = Infinity;
+  // 大砲: 開結果が最も少ない人（落ち・ケツを除く）
+  let taihouIdx = -1, minRes = Infinity;
   valid.forEach((b, i) => {
     if (i === ochiIdx || i === ketsuIdx) return;
-    if (b.opener && b.open !== '' && b.open !== null && b.open !== undefined && +b.open < minOpen) {
-      minOpen = +b.open; taihouIdx = i;
+    if (b.opener && b.openResult !== '' && b.openResult !== null && b.openResult !== undefined && +b.openResult < minRes) {
+      minRes = +b.openResult; taihouIdx = i;
     }
   });
 
