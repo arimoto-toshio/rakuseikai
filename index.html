@@ -758,16 +758,26 @@ function applyResultRules() {
     }
   });
 
-  // ケツ: 最後に opener が記入されている No.（落ちは除く）
-  let ketsuIdx = -1;
-  for (let i = valid.length - 1; i >= 0; i--) {
-    if (valid[i].opener && i !== ochiIdx) { ketsuIdx = i; break; }
-  }
+  // ケツ: 開結果が最小の人（同点なら全員、落ちは除く）
+  let minRes = Infinity;
+  valid.forEach((b, i) => {
+    if (i === ochiIdx) return;
+    if (b.opener && b.openResult !== '' && b.openResult !== null && b.openResult !== undefined && +b.openResult < minRes) {
+      minRes = +b.openResult;
+    }
+  });
+  const ketsuIdxs = [];
+  valid.forEach((b, i) => {
+    if (i === ochiIdx) return;
+    if (b.opener && b.openResult !== '' && b.openResult !== null && b.openResult !== undefined && +b.openResult === minRes) {
+      ketsuIdxs.push(i);
+    }
+  });
 
   // 大砲: 開結果が2番目に大きい人（同点なら先開き＝No.若い方、落ち・ケツを除く）
   let taihouIdx = -1, taihouRes = -Infinity;
   valid.forEach((b, i) => {
-    if (i === ochiIdx || i === ketsuIdx) return;
+    if (i === ochiIdx || ketsuIdxs.includes(i)) return;
     if (b.opener && b.openResult !== '' && b.openResult !== null && b.openResult !== undefined && +b.openResult > taihouRes) {
       taihouRes = +b.openResult; taihouIdx = i;
     }
@@ -776,7 +786,7 @@ function applyResultRules() {
   // ラベル付け
   if (ochiIdx >= 0) valid[ochiIdx].result = '落ち';
   if (taihouIdx >= 0) valid[taihouIdx].result = '大砲';
-  if (ketsuIdx >= 0) valid[ketsuIdx].result = 'ケツ';
+  ketsuIdxs.forEach(i => { valid[i].result = 'ケツ'; });
 }
 
 // ボタン用：ルール適用＋落ち者の ochi 伝播＋保存＋描画＋トースト
