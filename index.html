@@ -394,7 +394,7 @@ function renderAttendance() {
   const r = round();
   const ochiCount = r.attendance.filter(a => a.ochi).length;
   const activeCount = r.attendance.length - ochiCount;
-  const expectedSlots = Math.max(1, 13 - r.num); // 1回目=12, 12回目=1
+  const expectedSlots = Math.max(1, app.members.length - ochiCount);
   const info = `<div style="background:#f7f9fc;padding:10px;border-radius:6px;margin-bottom:10px;font-size:13px;color:#333;">
     <strong>第 ${r.num} 回 / 全12回</strong><br>
     入札枠: <strong style="color:#0d1b3e;">${expectedSlots}人</strong>　落ち済み: <strong style="color:#bf360c;">${ochiCount}人</strong>
@@ -415,7 +415,12 @@ function renderAttendance() {
 
 function renderBids() {
   const r = round();
-  const expectedSlots = Math.max(1, 13 - r.num);
+  const ochiCount = r.attendance.filter(a => a.ochi).length;
+  const expectedSlots = Math.max(1, app.members.length - ochiCount);
+  // bids 配列を slots に合わせて拡張
+  while (r.bids.length < expectedSlots) {
+    r.bids.push({ card:'', caller:'', call1:'', call2:'', opener:'', prevKetsu:'', open:'', openResult:'', card2:'', result:'' });
+  }
   const slots = Math.min(expectedSlots, r.bids.length);
 
   // 落ち済みを除いた選択肢
@@ -743,7 +748,8 @@ function renderMembers() {
 // 純粋にルールを適用するだけ（描画/保存/トーストなし）
 function applyResultRules() {
   const r = round();
-  const expectedSlots = Math.max(1, 13 - r.num);
+  const ochiCount = r.attendance.filter(a => a.ochi).length;
+  const expectedSlots = Math.max(1, app.members.length - ochiCount);
   const slots = Math.min(expectedSlots, r.bids.length);
   const valid = r.bids.slice(0, slots);
 
