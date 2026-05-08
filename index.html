@@ -783,10 +783,13 @@ function applyResultRules() {
     }
   });
 
-  // 大砲: 開結果が2番目に大きい人（同点なら先開き＝No.若い方、落ち・ケツを除く）
+  // 大砲: 開結果が2番目に大きい人（同点なら先開き＝No.若い方、落ち・ケツ・欠席を除く）
   let taihouIdx = -1, taihouRes = -Infinity;
   valid.forEach((b, i) => {
     if (i === ochiIdx || ketsuIdxs.includes(i)) return;
+    // 欠席者(出席タブで欠席状態の人)は大砲対象外
+    const att = r.attendance.find(a => a.name === b.opener);
+    if (att && att.present) return; // present===true は「欠席」表示
     if (b.opener && b.openResult !== '' && b.openResult !== null && b.openResult !== undefined && +b.openResult > taihouRes) {
       taihouRes = +b.openResult; taihouIdx = i;
     }
